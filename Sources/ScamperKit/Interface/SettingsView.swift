@@ -3,34 +3,28 @@ import SwiftUI
 struct SettingsView: View {
     @Bindable var preferences: Preferences
     let artwork: Artwork
+    let chooseRunner: () -> Void
 
     var body: some View {
         VStack(spacing: 15) {
-            HStack(spacing: 10) {
-                ForEach(Runner.allCases, id: \.self) { runner in
-                    let selected = runner == preferences.runner
-                    Button {
-                        preferences.runner = runner
-                    } label: {
-                        VStack(spacing: 6) {
-                            Image(nsImage: artwork.runner(runner, frame: 2))
-                                .resizable()
-                                .interpolation(.none)
-                                .frame(width: 52, height: 32)
-                            Text(runner.rawValue).font(.caption.bold())
-                        }
-                        .frame(maxWidth: .infinity)
-                        .padding(.vertical, 9)
-                        .background(.white.opacity(selected ? 0.12 : 0.04), in: .rect(cornerRadius: 9))
-                        .overlay {
-                            RoundedRectangle(cornerRadius: 9)
-                                .stroke(selected ? Color(rgb: 0xffab77) : .clear, lineWidth: 1.5)
-                        }
+            Button(action: chooseRunner) {
+                HStack(spacing: 12) {
+                    Image(nsImage: artwork.image(preferences.look, frame: 1))
+                        .resizable()
+                        .interpolation(.none)
+                        .frame(width: 52, height: 32)
+                    VStack(alignment: .leading, spacing: 3) {
+                        Text(preferences.runner.rawValue).font(.headline)
+                        Text(preferences.look.rawValue).foregroundStyle(.secondary)
                     }
-                    .buttonStyle(.plain)
-                    .accessibilityAddTraits(selected ? .isSelected : [])
+                    Spacer()
+                    Text("Choose runner")
+                    Image(systemName: "chevron.right")
                 }
+                .padding(12)
+                .background(.white.opacity(0.06), in: .rect(cornerRadius: 10))
             }
+            .buttonStyle(.plain)
             Grid(alignment: .leading, horizontalSpacing: 18, verticalSpacing: 11) {
                 GridRow {
                     Text("Speed follows")

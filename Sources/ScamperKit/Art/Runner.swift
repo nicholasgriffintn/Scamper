@@ -1,104 +1,56 @@
-import AppKit
-
 enum Runner: String, CaseIterable {
     case fox = "Fox"
     case cat = "Cat"
     case rabbit = "Rabbit"
+    case corgi = "Corgi"
+    case dragon = "Dragon"
+    case penguin = "Penguin"
+    case ghost = "Ghost"
+    case robot = "Robot"
 
-    private var head: [String] {
-        switch self {
-        case .fox:
-            [
-                "k.....k..",
-                "ko...ko..",
-                "kookkooo.",
-                "kooooooo.",
-                ".ooookoo.",
-                ".woookwwk",
-                "..wwwwww.",
-                "...www..."
-            ]
-        case .cat:
-            [
-                "o.....o..",
-                "oo...oo..",
-                "owooowo..",
-                "ooooooo..",
-                "ookoook..",
-                "oowoowwo.",
-                ".owwwww..",
-                "..www...."
-            ]
-        case .rabbit:
-            [
-                "oo..oo...",
-                ".oo..oo..",
-                ".owo.owo.",
-                "..oo.ooo.",
-                "..oooooo.",
-                "..ooooko.",
-                "..ooookoo",
-                "..oowwwww",
-                "...owwww."
-            ]
-        }
+    var looks: [RunnerLook] {
+        RunnerLook.allCases.filter { $0.design.runner == self }
     }
+}
 
-    private var tail: [String] {
+enum RunnerLook: String, CaseIterable {
+    case ember = "Ember", glacier = "Glacier", kitsune = "Kitsune"
+    case lilac = "Lilac", calico = "Calico", ninja = "Ninja"
+    case cream = "Cream", sprout = "Sprout", moon = "Moon"
+    case biscuit = "Biscuit", merle = "Merle", hero = "Hero"
+    case jade = "Jade", magma = "Magma", storm = "Storm"
+    case polar = "Polar", explorer = "Explorer", royal = "Royal"
+    case mint = "Mint", pumpkin = "Pumpkin", witch = "Witch"
+    case bolt = "Bolt", radio = "Radio", rocket = "Rocket"
+
+    static let frameCount = 6
+
+    var design: (runner: Runner, body: Int, shade: Int, accent: Int) {
         switch self {
-        case .fox: ["ww.......", "wwwooo...", ".wwooooo.", "..woooooo", "...oooooo", ".....ssoo"]
-        case .cat: [".oo......", "oo.......", "o........", "oo.......", ".ooooo...", "...oooooo"]
-        case .rabbit: ["......ww.", ".....wwww", ".....wwww", "......ww."]
+        case .ember: (.fox, 0xff721d, 0xc44315, 0xffca55)
+        case .glacier: (.fox, 0x9deaff, 0x5079d7, 0xe3fdff)
+        case .kitsune: (.fox, 0xfff2d4, 0xc37771, 0xf03854)
+        case .lilac: (.cat, 0x969aff, 0x6051ac, 0xffc3e7)
+        case .calico: (.cat, 0xffeacd, 0x9a6053, 0xf88831)
+        case .ninja: (.cat, 0x858fb7, 0x4f577e, 0xff375c)
+        case .cream: (.rabbit, 0xffddd9, 0xcf899a, 0xff91ad)
+        case .sprout: (.rabbit, 0xb1f8c1, 0x42aa81, 0xb4ff44)
+        case .moon: (.rabbit, 0xba94ff, 0x7351ce, 0xffdf62)
+        case .biscuit: (.corgi, 0xf19a39, 0xb65829, 0x79edee)
+        case .merle: (.corgi, 0xa9b6d9, 0x585376, 0xe79653)
+        case .hero: (.corgi, 0xffce81, 0xd36d35, 0xff3654)
+        case .jade: (.dragon, 0x41dfb1, 0x138579, 0xffde66)
+        case .magma: (.dragon, 0xff6645, 0x962449, 0xffdb39)
+        case .storm: (.dragon, 0xaf83ff, 0x6554c3, 0x5dffff)
+        case .polar: (.penguin, 0x5574a3, 0x304272, 0x67d7ff)
+        case .explorer: (.penguin, 0x4886b2, 0x2a4a82, 0xff475b)
+        case .royal: (.penguin, 0x6544ac, 0x302151, 0xffd445)
+        case .mint: (.ghost, 0x9efce5, 0x48c5cd, 0xff85a9)
+        case .pumpkin: (.ghost, 0xff9129, 0xe05126, 0xadf260)
+        case .witch: (.ghost, 0xe2afff, 0x9a5bd4, 0xffcb5c)
+        case .bolt: (.robot, 0xffc446, 0xea681e, 0x73fbff)
+        case .radio: (.robot, 0xff697f, 0xc12b5e, 0xb3ff66)
+        case .rocket: (.robot, 0x91c5ff, 0x4771de, 0xff995b)
         }
-    }
-
-    private var fur: Int {
-        switch self {
-        case .fox: 0xff721d
-        case .cat: 0x969aff
-        case .rabbit: 0xffddd9
-        }
-    }
-
-    static let strides = [
-        [[-1, -2, -3, -4], [0, 1, 2], [0, -1, -2], [1, 2, 3, 4]],
-        [[-1, -2, -3, -3], [1, 2, 2], [0, 0, 1], [1, 2, 2, 3, 4]],
-        [[0, 0, 1, 2], [1, 2, 3], [0, -1, -2, -1], [1, 1, 1, 2]],
-        [[1, 2, 3, 4], [0, 0, 1], [-1, -2, -3, -4], [0, -1, -2]],
-        [[1, 2, 3], [0, -1, -1, 0, 1], [0, 1, 2], [-1, -2, -3, -3]],
-        [[0, 0, 1, 2], [-1, -2, -3], [1, 2, 3], [0, -1, -2, -1]]
-    ]
-
-    func image(frame: Int, template: Bool = false) -> NSImage {
-        let y = [0, 1, 2, 2, 1, 0][frame]
-        let legs = Self.strides[frame]
-        var pixels = [Int: Character]()
-        func stamp(_ rows: [String], x: Int, y: Int) {
-            for (row, line) in rows.enumerated() {
-                for (column, mark) in line.enumerated() where mark != "." {
-                    pixels[(y + row) * 26 + x + column] = mark
-                }
-            }
-        }
-        for (leg, origin) in [10, 11, 16, 17].enumerated() {
-            for (step, offset) in legs[leg].enumerated() {
-                let shade = leg == 1 || leg == 2 ? "ss" : "oo"
-                stamp([step == legs[leg].count - 1 && self == .fox ? "kk" : shade],
-                      x: origin + offset, y: 10 + y + step)
-            }
-        }
-        stamp(tail, x: 0, y: (self == .rabbit ? 6 : 3) + [0, 1, 1, 2, 2, 1][frame])
-        stamp(["..oooooooo.", ".oooooooooo", "oooooooooow", "oooooowwwww", ".oossswww.."], x: 8, y: 6 + y)
-        stamp(head, x: 16, y: 9 - head.count + y)
-        let palette: [Character: Int] = [
-            "k": 0x19132c, "w": 0xfff7dc, "o": fur, "s": (fur >> 1) & 0x7f7f7f
-        ]
-        let colours = pixels.compactMapValues { palette[$0] }
-        let visible = colours.filter { index, _ in
-            let isEye = pixels[index] == "k" && (18...23).contains(index % 26)
-                && (5...7).contains(index / 26 - y)
-            return !template || !isEye
-        }
-        return PixelImage.render(width: 26, height: 16, pixels: visible, template: template)
     }
 }

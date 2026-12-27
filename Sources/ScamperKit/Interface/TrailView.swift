@@ -3,7 +3,7 @@ import SwiftUI
 struct TrailView: View {
     let monitor: Monitor
     let artwork: Artwork
-    @Binding var settings: Bool
+    @Binding var page: PopoverPage
 
     var body: some View {
         ZStack(alignment: .top) {
@@ -12,13 +12,14 @@ struct TrailView: View {
                 .interpolation(.none)
             TrailRunner(monitor: monitor, artwork: artwork)
             HStack(spacing: 9) {
-                Text(settings ? "Settings" : "Scamper")
+                Text(page.rawValue)
                     .font(.system(size: 23, weight: .heavy, design: .rounded))
                     .tracking(-0.6)
                     .shadow(color: .black.opacity(0.28), radius: 2, y: 2)
                 Spacer()
-                if settings {
-                    Button("Done") { settings = false }
+                if page != .dashboard {
+                    Button("Done") { page = .dashboard }
+                        .buttonBorderShape(.capsule)
                         .buttonStyle(.bordered)
                         .keyboardShortcut(.defaultAction)
                 } else {
@@ -28,7 +29,9 @@ struct TrailView: View {
                         monitor.preferences.paused.toggle()
                     }
                     .help(paused ? "Resume animation" : "Pause animation")
-                    Button("Settings", systemImage: "gearshape.fill") { settings = true }
+                    Button("Choose runner", systemImage: "pawprint.fill") { page = .runners }
+                        .help("Choose runner")
+                    Button("Settings", systemImage: "gearshape.fill") { page = .settings }
                         .keyboardShortcut(",")
                         .help("Settings")
                 }
@@ -62,7 +65,7 @@ private struct TrailRunner: View {
                     context.fill(Path(rect), with: .color(.white.opacity(0.75 - Double(age) / 16)))
                 }
             }
-            Image(nsImage: artwork.runner(monitor.preferences.runner, frame: monitor.frame))
+            Image(nsImage: artwork.image(monitor.preferences.look, frame: monitor.frame))
                 .resizable()
                 .interpolation(.none)
                 .frame(width: 78, height: 48)

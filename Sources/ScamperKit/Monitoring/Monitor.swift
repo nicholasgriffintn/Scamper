@@ -8,7 +8,7 @@ final class Monitor {
     var cpuHistory: [Double] = []
     var memoryHistory: [Double] = []
     var step = 0
-    var frame: Int { step % Runner.strides.count }
+    var frame: Int { step % RunnerLook.frameCount }
 
     private let sampler = Sampler()
     @ObservationIgnored private var sampling: Task<Void, Never>?
@@ -45,21 +45,20 @@ final class Monitor {
     }
 
     private func observeAnimation(_ button: NSStatusBarButton, artwork: Artwork) {
+        let currentFrame = frame
         withObservationTracking {
-            let runner = preferences.runner
-            Task { @MainActor in button.image = artwork.icon(runner, frame: frame) }
-            if preferences.paused {
-                animation?.cancel()
-                animation = nil
-            } else if animation == nil {
-                animation = Task {
-                    while !Task.isCancelled {
-                        let duration = preferences.pace.frameInterval(reading)
-                        try? await Task.sleep(for: .seconds(duration), tolerance: .milliseconds(10))
-                        guard !Task.isCancelled else { break }
-                        step = (step + 1) % 120
-                        button.image = artwork.icon(preferences.runner, frame: frame)
-                    }
+            let look = preferences.look
+            let template = !preferences.colourIcon
+            animation?.cancel()
+            button.image = artwork.image(look, frame: currentFrame, template: template)
+            guard !preferences.paused else { return }
+            animation = Task {
+                while !Task.isCancelled {
+                    let duration = preferences.pace.frameInterval(reading)
+                    try? await Task.sleep(for: .seconds(duration), tolerance: .milliseconds(10))
+                    guard !Task.isCancelled else { break }
+                    step = (step + 1) % 120
+                    button.image = artwork.image(look, frame: frame, template: template)
                 }
             }
         } onChange: {

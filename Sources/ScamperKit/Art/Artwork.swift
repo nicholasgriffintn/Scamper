@@ -2,19 +2,22 @@ import AppKit
 
 @MainActor
 final class Artwork {
+    private struct Key: Hashable {
+        let look: RunnerLook
+        let frame: Int
+        let template: Bool
+    }
+
     let background = Landscape.draw()
-    private let runners = Runner.allCases.map { runner in
-        Runner.strides.indices.map { runner.image(frame: $0) }
-    }
-    private let icons = Runner.allCases.map { runner in
-        Runner.strides.indices.map { runner.image(frame: $0, template: true) }
-    }
+    private var images: [Key: NSImage] = [:]
 
-    func runner(_ runner: Runner, frame: Int) -> NSImage {
-        runners[Runner.allCases.firstIndex(of: runner) ?? 0][frame]
-    }
-
-    func icon(_ runner: Runner, frame: Int) -> NSImage {
-        icons[Runner.allCases.firstIndex(of: runner) ?? 0][frame]
+    func image(_ look: RunnerLook, frame: Int, template: Bool = false) -> NSImage {
+        let key = Key(look: look, frame: frame, template: template)
+        if let image = images[key] { return image }
+        let sprite = look.sprite(frame: frame)
+        let image = PixelImage.render(width: sprite.width, height: sprite.height,
+                                      pixels: sprite.colours(template: template), template: template)
+        images[key] = image
+        return image
     }
 }

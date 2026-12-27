@@ -1,17 +1,26 @@
 import SwiftUI
 
+enum PopoverPage: String {
+    case dashboard = "Scamper"
+    case runners = "Runners"
+    case settings = "Settings"
+}
+
 struct PopoverView: View {
     let monitor: Monitor
     let artwork: Artwork
-    @State private var settings = false
+    @State private var page = PopoverPage.dashboard
 
     var body: some View {
         VStack(spacing: 0) {
-            TrailView(monitor: monitor, artwork: artwork, settings: $settings)
-            if settings {
-                SettingsView(preferences: monitor.preferences, artwork: artwork)
-            } else {
+            TrailView(monitor: monitor, artwork: artwork, page: $page)
+            switch page {
+            case .dashboard:
                 Dashboard(monitor: monitor)
+            case .runners:
+                RunnerPicker(preferences: monitor.preferences, artwork: artwork)
+            case .settings:
+                SettingsView(preferences: monitor.preferences, artwork: artwork) { page = .runners }
             }
             Divider()
             HStack {

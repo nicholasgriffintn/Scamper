@@ -56,6 +56,26 @@ enum Refresh: Int, CaseIterable {
 final class Preferences {
     private let defaults: UserDefaults
     var runner: Runner { didSet { defaults.set(runner.rawValue, forKey: "runner") } }
+    private var selectedLooks: [String: String] {
+        didSet { defaults.set(selectedLooks, forKey: "runnerLooks") }
+    }
+    var colourIcon: Bool { didSet { defaults.set(colourIcon, forKey: "colourIcon") } }
+    var look: RunnerLook {
+        get { look(for: runner) }
+        set {
+            guard newValue.design.runner == runner else { return }
+            selectedLooks[runner.rawValue] = newValue.rawValue
+        }
+    }
+
+    func look(for runner: Runner) -> RunnerLook {
+        if let saved = selectedLooks[runner.rawValue], let look = RunnerLook(rawValue: saved),
+           look.design.runner == runner {
+            return look
+        }
+        return runner.looks[0]
+    }
+
     var pace: Pace { didSet { defaults.set(pace.rawValue, forKey: "pace") } }
     var readout: Readout { didSet { defaults.set(readout.rawValue, forKey: "readout") } }
     var refresh: Refresh { didSet { defaults.set(refresh.rawValue, forKey: "refresh") } }
@@ -64,6 +84,8 @@ final class Preferences {
     init(defaults: UserDefaults = .standard, reduceMotion: Bool) {
         self.defaults = defaults
         runner = Runner(rawValue: defaults.string(forKey: "runner") ?? "") ?? .fox
+        selectedLooks = defaults.dictionary(forKey: "runnerLooks") as? [String: String] ?? [:]
+        colourIcon = defaults.bool(forKey: "colourIcon")
         pace = Pace(rawValue: defaults.string(forKey: "pace") ?? "") ?? .cpu
         readout = Readout(rawValue: defaults.string(forKey: "readout") ?? "") ?? .none
         refresh = Refresh(rawValue: defaults.integer(forKey: "refresh")) ?? .normal
